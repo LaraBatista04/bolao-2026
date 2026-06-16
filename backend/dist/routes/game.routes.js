@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.gameRoutes = void 0;
+const express_1 = require("express");
+const game_controller_1 = require("../controllers/game.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const gameRoutes = (0, express_1.Router)();
+exports.gameRoutes = gameRoutes;
+gameRoutes.post('/sync', auth_middleware_1.authMiddleware, game_controller_1.GameController.syncGames);
+gameRoutes.get('/', auth_middleware_1.authMiddleware, game_controller_1.GameController.listGames);
+gameRoutes.get('/:id', auth_middleware_1.authMiddleware, game_controller_1.GameController.getGameById);

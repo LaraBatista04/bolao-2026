@@ -1,0 +1,81 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(100)
+  senha     String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  predictions Prediction[]
+  leaguesOwned League[] @relation("LeagueOwner")
+  leagues      LeagueMember[]
+
+  @@map("usuarios")
+}
+
+model League {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(100)
+  codigo    String   @unique @db.VarChar(20)
+  ownerId   Int      @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  owner     User     @relation("LeagueOwner", fields: [ownerId], references: [id])
+  members   LeagueMember[]
+
+  @@map("ligas")
+}
+
+model LeagueMember {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  leagueId  Int      @map("league_id")
+  joinedAt  DateTime @default(now()) @map("joined_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  league    League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, leagueId])
+  @@map("liga_membros")
+}
+
+model Game {
+  id          Int      @id @default(autoincrement())
+  fixtureId   Int      @unique @map("fixture_id")
+  timeCasa    String   @map("time_casa") @db.VarChar(100)
+  timeFora    String   @map("time_fora") @db.VarChar(100)
+  escudoCasa  String?  @map("escudo_casa") @db.VarChar(255)
+  escudoFora  String?  @map("escudo_fora") @db.VarChar(255)
+  golsCasa    Int?     @map("gols_casa")
+  golsFora    Int?     @map("gols_fora")
+  dataJogo    DateTime @map("data_jogo")
+  status      String   @db.VarChar(50)
+
+  predictions Prediction[]
+
+  @@map("jogos")
+}
+
+model Prediction {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("usuario_id")
+  gameId      Int      @map("jogo_id")
+  palpiteCasa Int      @map("palpite_casa")
+  palpiteFora Int      @map("palpite_fora")
+  pontos      Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User     @relation(fields: [userId], references: [id])
+  game        Game     @relation(fields: [gameId], references: [id])
+
+  @@unique([userId, gameId])
+  @@map("palpites")
+}
