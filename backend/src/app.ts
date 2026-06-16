@@ -11,6 +11,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Rota raiz para teste
+app.get('/', (req, res) => {
+  res.json({ message: 'API do Bolão está rodando na nuvem! 🚀' });
+});
+
 // Rotas
 app.use('/auth', authRoutes);
 app.use('/games', gameRoutes);
